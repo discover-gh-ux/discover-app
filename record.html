@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ディスカバー支援記録</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="記録入力">
+  <meta name="theme-color" content="#059669">
+  <link rel="icon" type="image/png" sizes="180x180" href="icon-record.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-record.png">
+  <script src="config.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background: #ecfdf5;
+      color: #1e293b;
+      margin: 0;
+      padding: 28px 18px;
+      text-align: center;
+    }
+    .card {
+      max-width: 420px;
+      margin: 24px auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 28px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .icon {
+      width: 84px;
+      height: 84px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 22px; margin: 0 0 12px; color: #059669; }
+    p { font-size: 15px; line-height: 1.6; color: #334155; margin: 0 0 16px; }
+    .steps {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px;
+      border-radius: 10px;
+      background: #059669;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="icon" src="icon-record.png" alt="記録入力">
+    <h1>記録入力</h1>
+    <p id="msg">画面を開いています...</p>
+    <div id="setup-guide" style="display:none;">
+      <div class="steps">
+        <strong>【ホーム画面への追加手順】</strong><br>
+        ・<strong>iPhone（Safari）</strong>：画面下の共有ボタン（□↑）→「ホーム画面に追加」<br>
+        ・<strong>Android（Chrome）</strong>：右上のメニュー（︙）→「ホーム画面に追加」
+      </div>
+      <a id="open-now-btn" class="btn" href="#">今すぐ開く</a>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const isSetup = params.get('setup') === '1';
+      
+      const targetUrl = GAS_WEBAPP_URL + '?page=record';
+    
+      if (isSetup) {
+        // ホーム画面に追加するときに setup=1 が残らないようURLから除去
+        params.delete('setup');
+        const cleanQuery = params.toString();
+        const cleanUrl = window.location.pathname + (cleanQuery ? '?' + cleanQuery : '');
+        window.history.replaceState(null, '', cleanUrl);
+
+        document.getElementById('msg').textContent = 'このページをスマホの「ホーム画面に追加」してください。次回からアイコンを1回押すだけで起動します。';
+        document.getElementById('setup-guide').style.display = 'block';
+        document.getElementById('open-now-btn').href = targetUrl;
+      } else {
+        window.location.replace(targetUrl);
+      }
+    })();
+  </script>
+</body>
+</html>
